@@ -34,7 +34,7 @@ nav [aria-pressed=true]{background:#fff;color:#0b3f96}
 .sc .p button{width:44px;padding:0;font-size:24px;background:#ffffff2b;color:#fff}
 #rn,.tn{height:44px;line-height:40px}#rn{min-height:44px;padding:0 4px;text-align:center;background:#ffffff1f;border:0;border-bottom:2px dashed #ffffffb0;border-radius:8px 8px 0 0;color:#fff;margin-bottom:4px}.tn{margin-bottom:4px}#rn::placeholder{color:#fff;opacity:1}
 #clk{font-size:46px;font-weight:800;line-height:1}
-.ctl{display:flex;gap:8px;margin-top:12px}.ctl button{flex:1}
+.ctl{display:flex;gap:8px;margin-top:12px}.ctl button{flex:1 1 auto;padding:6px 8px;line-height:1.15}
 .ctl .alt{background:#ffffff2b;color:#fff}
 </style>
 <header><div class="in">
@@ -142,7 +142,7 @@ function due(k){const title=TI[k],pl=plan(k),o=pl.map(x=>x[0]).filter(Boolean),b
 function vTop(){const m=S.m;
   if(view!=='match')return'';
   return`<div class="sc"><div><div class="tn">Albatros</div><div class="p"><b class="num">${m.us}</b><button data-a="us" aria-label="Gol de Albatros">+</button></div></div><div><div id="clk" class="num"></div>${m.end?'Final':`Parte ${m.part} de ${S.c.parts}`}</div><div><input id="rn" aria-label="Nombre del rival" placeholder="Rival ✎" maxlength="24" autocomplete="off" enterkeyhint="done" value="${esc(m.rn||'')}"><div class="p"><b class="num">${m.th}</b><button data-a="th" aria-label="Gol del rival">+</button></div></div></div>
-  <div class="ctl">${m.end?'<button class="go" data-a="new">Nuevo partido</button>':`<button class="${m.st?'alt':'go'}" data-a="play">${m.st?'Pausa':m.beg?'Seguir':'Empezar'}</button>${m.beg?(armed==='endp'?'<button class="no" data-a="endp">Sí, acabar</button>':`<button class="alt" data-a="arm" data-k="endp">${m.part<S.c.parts?'Acabar parte':'Acabar partido'}</button>`):''}`}${undo.length&&!m.end?'<button class="alt" data-a="undo">Deshacer</button>':''}</div>`}
+  <div class="ctl">${armed==='reset'?'<button class="no" data-a="reset">Sí, todo a cero</button><button class="alt" data-a="arm" data-k="">No</button></div><p style="margin-top:8px;font-size:15px">Se borran reloj, minutos, cambios y goles. El equipo no.</p>':`${m.end?'<button class="go" data-a="new">Nuevo partido</button>':`<button class="${m.st?'alt':'go'}" data-a="play">${m.st?'Pausa':m.beg?'Seguir':'Empezar'}</button>${m.beg?(armed==='endp'?'<button class="no" data-a="endp">Sí, acabar</button>':`<button class="alt" data-a="arm" data-k="endp">${m.part<S.c.parts?'Acabar parte':'Acabar partido'}</button>`):''}`}${undo.length&&!m.end?'<button class="alt" data-a="undo">Deshacer</button>':''}${!m.end&&(m.beg||undo.length)?'<button class="alt" data-a="arm" data-k="reset">Reset</button>':''}</div>`}`}
 
 function vMatch(){const m=S.m,d=m.us-m.th,b=bench();
   if(m.end){const l=S.ps.filter(p=>time(p.id)>0||!p.off).sort((a,b)=>time(b.id)-time(a.id)),mx=Math.max(1,...l.map(p=>time(p.id)));
@@ -158,7 +158,7 @@ function vMatch(){const m=S.m,d=m.us-m.th,b=bench();
   <div class="keep">${m.g?chip(m.g):sel&&!live(sel)?'<button data-a="goal" style="color:#0b1c33;background:#ffd21f">Poner en la portería</button>':'<p>Sin portero: toca a uno del banquillo.</p>'}</div></div>
   <div class="tools">${step('Nuestros en pista','n',m.n)}${step('Rivales en pista','rv',m.rv)}</div><p class="soft">Sin contar al portero.</p>
   <div class="bench"><h2>Banquillo</h2><div class="pl">${b.map(chip).join('')||'<p class="soft">Nadie: están todos jugando.</p>'}</div></div>
-  <div class="tools">${m.us?'<button data-a="us-">Quitar gol nuestro</button>':''}${m.th?'<button data-a="th-">Quitar gol rival</button>':''}${m.beg?sure('new','Empezar de cero','¿Borrar este partido?'):''}</div>`;
+  <div class="tools">${m.us?'<button data-a="us-">Quitar gol nuestro</button>':''}${m.th?'<button data-a="th-">Quitar gol rival</button>':''}</div>`;
   return h}
 const msgBox=()=>msg?`<p role="status" style="margin-top:10px;font-weight:700">${esc(msg)}</p>`:'';
 function vTeam(){const on=S.ps.filter(p=>!p.off).length;
@@ -194,9 +194,9 @@ const A={
  pick(i){if(sel===i)sel=null;else if(sel){if(live(sel)||live(i))swap(sel,i);else{sel=i;return}sel=null}else sel=i},
  goal(){mark();S.m.g=sel;enter(sel);sel=null},
  play(){const m=S.m;ac=ac||(window.AudioContext&&new AudioContext());ac?.resume();
-  if(m.st){m.acc=T();m.st=0}else{if(!m.beg){m.beg=true;for(const id of [...m.f,m.g])if(id)P(id).s++}m.st=Date.now();wake()}},
+  if(m.st){m.acc=T();m.st=0}else{if(!m.beg){m.beg=true;m.s0=[...m.f,m.g].filter(Boolean);for(const id of m.s0)P(id).s++}m.st=Date.now();wake()}},
  endp(){const m=S.m;m.acc=T();m.st=0;delete m.al.e;if(m.part<S.c.parts){m.part++;m.p0=m.acc}else{for(const id of [...m.f,m.g])leave(id);m.end=true;m.day=Date.now()}},
- new(){newMatch()},undo(){doUndo()},chg(i,k){change(k)},
+ new(){newMatch()},reset(){const{rn,s0}=S.m;for(const id of s0||[]){const p=P(id);if(p&&p.s)p.s--}S.m=null;newMatch();S.m.rn=rn||''},undo(){doUndo()},chg(i,k){change(k)},
  wait(i,k){const m=S.m,l='l'+k,c=S.c['t'+k]*60;m[l]=Math.max(m[l],T()-c)+60;delete m.al[k]},
  us(){mark();S.m.us++},th(){mark();S.m.th++},'us-'(){mark();S.m.us--},'th-'(){mark();S.m.th--},
  'n+'(){size(1)},'n-'(){size(-1)},'rv+'(){mark();S.m.rv++},'rv-'(){mark();S.m.rv=Math.max(1,S.m.rv-1)},
